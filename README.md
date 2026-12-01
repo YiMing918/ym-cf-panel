@@ -4,7 +4,7 @@
 
 ![版本](https://img.shields.io/badge/版本-v4.0.19-blue) ![部署](https://img.shields.io/badge/部署-Cloudflare%20Pages-orange) ![许可](https://img.shields.io/badge/许可-MIT-green)
 
-**[下载最新版](https://github.com/YiMing918/ym-cf-panel/releases/latest) · [博客部署教程](https://bk.ymaym.top/post/ym-cf-panel-guide)**
+**[下载最新版](https://github.com/YiMing918/ym-cf-panel/releases/latest)**
 
 > 本仓库只包含代码，不包含任何人的账号数据。截图与教程里的账号、域名、数字均为演示数据。本文档按「完全没用过 Cloudflare 的新手也能照着做」的标准写：每一步都写清点哪里、填什么、做完应该看到什么。赶时间可以先看[部署方式对比](#-部署总览部署方式对比先看这张表选一种)选好方式，再跳到对应章节照着做。
 

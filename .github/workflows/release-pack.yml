@@ -70,6 +70,7 @@ jobs:
           done <<'PACKLIST'
           _headers
           functions/_auth.js
+          functions/_middleware.js
           functions/_cf.js
           functions/_manage.js
           functions/_secrets.js

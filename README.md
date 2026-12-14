@@ -317,7 +317,7 @@ npx wrangler pages deploy . --project-name ym-cf-panel
 1. `git clone …` + `cd …`：把代码下载到电脑并进入这个文件夹。做到这里你应该看到：当前目录里有 `index.html` 和 `functions` 文件夹。
 2. `npx wrangler login`：浏览器会弹出 Cloudflare 授权页，点「Allow（允许）」。做到这里你应该看到：终端显示登录成功的账号邮箱。
 3. `npx wrangler kv namespace create cf-panel-data`：创建 KV 命名空间（这一步**只是把仓库建出来**，它和项目还没有任何关系）。做到这里你应该看到：终端输出这个命名空间的 id。
-4. `npx wrangler pages deploy . --project-name ym-cf-panel`：把当前目录全部文件部署成一个名为 `ym-cf-panel` 的 Pages 项目。做到这里你应该看到：终端输出一个 `https://ym-cf-panel.pages.dev` 之类的网址。
+4. `npx wrangler pages deploy . --project-name ym-cf-panel`：把当前目录全部文件部署成一个名为 `ym-cf-panel` 的 Pages 项目。做到这里你应该看到：终端输出一个 `https://你的项目名.pages.dev` 之类的网址（项目名加 .pages.dev）。
 5. **手动绑定 KV（关键，别漏）**：打开 Cloudflare 控制台 →「Workers 和 Pages」→ 点开刚部署的 `ym-cf-panel` 项目 →「设置 → 绑定 → 添加 → KV 命名空间」：变量名称填 **`PANEL_KV`**，命名空间选第 3 步建的 `cf-panel-data` → 保存。
 6. **重新部署一次让绑定生效**：再跑一遍 `npx wrangler pages deploy . --project-name ym-cf-panel`（或在控制台部署页点重试部署）。
 7. **（建议）配 SETUP_TOKEN**：控制台进该项目「设置 → 环境变量」加 `SETUP_TOKEN`（值自己编），改完同样要重新部署一次才生效。

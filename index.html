@@ -147,7 +147,7 @@
   <div class="fld"><label>修改管理员密码（留空不改；先填原密码）</label><input id="setOldPwd" type="password" placeholder="原密码"></div>
   <div class="fld"><input id="setNewPwd" type="password" placeholder="新密码（至少 10 位）"></div>
   <div class="fld"><label>界面主题（保存在这台设备上）</label><select id="setTheme"><option value="light">浅色</option><option value="dark">深色</option><option value="auto">跟随系统</option></select></div>
-  <p class="hint">YM CF 面板 v4.0.20</p>
+  <p class="hint">YM CF 面板 v4.0.21</p>
   <div class="btns"><button class="btn ghost" data-close>取消</button><button class="btn" id="setSave">保存</button></div>
 </div></div>
 
@@ -349,7 +349,7 @@ function bytesBarHtml(label, used, quota) {
 function quotaBars(u, detail) { // daily quotas — Workers section + home cards, today only
   const q = u.quotas, d = u.usage, out = [];
   if (u.usage.range !== 'today') return '';
-  if (d.workers.ok) out.push(barHtml('Workers 请求（每日免费额度）', d.workers.data.requests, q.workersDaily));
+  if (d.workers.ok) out.push(barHtml('Workers + Pages 请求（每日免费额度）', d.workers.data.requests, q.workersDaily));
   if (detail && d.kv.ok) {
     out.push(barHtml('KV 读取（每日）', d.kv.data.read, q.kvReadsDaily));
     out.push(barHtml('KV 写入（每日）', d.kv.data.write, q.kvWritesDaily));
@@ -373,7 +373,7 @@ function renderHome() {
   const t = sumTotals();
   const rangeName = { today: '今日（UTC 日，北京早 8 点起算）', '7d': '近 7 天（UTC 日）', '30d': '近 30 天（UTC 日）' }[S.range];
   let html = `<div class="totals">
-    <div class="tcard"><div class="k">Workers 请求（${rangeName}）</div><div class="v">${fmt(t.workers)}</div><div class="d">错误 ${fmt(t.errors)}</div></div>
+    <div class="tcard"><div class="k">Workers + Pages 请求（${rangeName}）</div><div class="v">${fmt(t.workers)}</div><div class="d">错误 ${fmt(t.errors)}</div></div>
     <div class="tcard"><div class="k">KV 读 / 写</div><div class="v">${fmt(t.kvR)} / ${fmt(t.kvW)}</div><div class="d">${rangeName}合计</div></div>
     <div class="tcard"><div class="k">D1 行读 / 写</div><div class="v">${fmt(t.d1R)} / ${fmt(t.d1W)}</div><div class="d">${rangeName}合计</div></div>
     <div class="tcard"><div class="k">R2 操作</div><div class="v">${fmt(t.r2)}</div><div class="d">A 类 + B 类</div></div>
@@ -396,7 +396,7 @@ function renderHome() {
     html += `<div class="acard">
       <h3><span class="dot ${badSecs.length ? 'warn' : ''}"></span>${esc(a.name)}</h3>
       <div class="kv4">
-        <div><div class="k">Workers 请求</div><div class="v">${fmt(w.requests)}</div></div>
+        <div><div class="k">Workers + Pages 请求</div><div class="v">${fmt(w.requests)}</div></div>
         <div><div class="k">其中 Pages 函数</div><div class="v">${fmt(w.pagesRequests)}</div></div>
         <div><div class="k">KV 读 / 写</div><div class="v">${fmt(kvv.read)} / ${fmt(kvv.write)}</div></div>
         <div><div class="k">D1 行读 / 写</div><div class="v">${fmt(dd.rowsRead)} / ${fmt(dd.rowsWritten)}</div></div>
@@ -405,6 +405,7 @@ function renderHome() {
       </div>
       ${quotaBars(u, false)}
       ${badSecs.length ? `<div class="err">部分数据没拉到：${badSecs.join('、')}（多半是令牌缺对应权限，进详情看具体原因）</div>` : ''}
+      ${w.pagesError ? `<div class="err">Pages 函数用量没拉到（${esc(w.pagesError)}），上面总数可能少报</div>` : ''}
       <div class="btns" style="justify-content:flex-start"><button class="btn sm" data-detail="${a.id}">查看详情</button></div>
     </div>`;
   }
@@ -458,6 +459,7 @@ function renderDetail(id) {
       <div><div class="k">Pages 函数请求</div><div class="v">${fmt(w.pagesRequests)}</div></div></div>
       ${sparkline(w.trend)}
       ${tableHtml(['脚本', '请求', '错误', 'CPU P99'], w.scripts.map((s) => `<tr><td>${esc(s.name)}${s.pages ? '<span class="tag">Pages</span>' : ''}</td><td>${fmt(s.requests)}</td><td>${fmt(s.errors)}</td><td>${s.cpuP99 ? s.cpuP99.toFixed(1) + ' ms' : '—'}</td></tr>`))}
+      ${w.pagesError ? `<div class="err">Pages 函数用量没拉到（${esc(w.pagesError)}），总请求可能少报</div>` : ''}
       ${quotaBars(u, true)}`;
   } else html += `<div class="err">${esc(d.workers.error)}</div>`;
   html += '</section>';

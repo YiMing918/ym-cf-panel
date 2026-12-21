@@ -171,6 +171,59 @@ const Q_TREND_HOUR = `query($a: String!, $s: Time!, $e: Time!) { viewer { accoun
     sum { requests errors } dimensions { datetimeFiveMinutes } }
 } } }`;
 
+// Pages Functions 调用不在 workersInvocationsAdaptive 里（那是纯 Workers），
+// 在独立数据集 pagesFunctionsInvocationsAdaptiveGroups。旧版只查前者、
+// 靠 pages-worker-- 前缀拆分，Pages 项目（节点/站点全是 Pages 部署）
+// 于是整批漏计：面板每天只显示几百，官方却已超 10 万额度。
+const Q_PAGES = `query($a: String!, $s: Time!, $e: Time!) { viewer { accounts(filter: {accountTag: $a}) {
+  pagesFunctionsInvocationsAdaptiveGroups(limit: 1000, filter: {datetime_geq: $s, datetime_leq: $e}) {
+    sum { requests errors subrequests } quantiles { cpuTimeP99 } dimensions { scriptName } }
+} } }`;
+// 字段口径兜底：sum/quantiles 若与现行 schema 不符，退到 Groups 的 count
+// （组大小，已按采样外推）+ scriptName，至少请求数与逐项目拆分不丢。
+const Q_PAGES_MIN = `query($a: String!, $s: Time!, $e: Time!) { viewer { accounts(filter: {accountTag: $a}) {
+  pagesFunctionsInvocationsAdaptiveGroups(limit: 1000, filter: {datetime_geq: $s, datetime_leq: $e}) {
+    count dimensions { scriptName } }
+} } }`;
+const Q_PAGES_TREND_DAY = `query($a: String!, $s: Time!, $e: Time!) { viewer { accounts(filter: {accountTag: $a}) {
+  pagesFunctionsInvocationsAdaptiveGroups(limit: 1000, filter: {datetime_geq: $s, datetime_leq: $e}) {
+    sum { requests errors } dimensions { date } }
+} } }`;
+const Q_PAGES_TREND_HOUR = `query($a: String!, $s: Time!, $e: Time!) { viewer { accounts(filter: {accountTag: $a}) {
+  pagesFunctionsInvocationsAdaptiveGroups(limit: 1000, filter: {datetime_geq: $s, datetime_leq: $e}) {
+    sum { requests errors } dimensions { datetimeFiveMinutes } }
+} } }`;
+
+// 合并 Workers 行与 Pages 行。pagesRows=null 表示 Pages 数据集没拉到：
+// 此时保留旧口径（workers 数据集里的 pages-worker-- 行照计），并由调用方
+// 标注 pagesError，绝不静默少报。pagesRows 非 null 时，workers 数据集里
+// 若混有 pages-worker-- 行则剔除，避免与 Pages 数据集重复计数。
+export function mergeWorkersPages(workerRows, pagesRows) {
+  const scripts = {};
+  let requests = 0, errors = 0, subrequests = 0, pagesRequests = 0;
+  const add = (name, req, err, sub, cpuP99, pages) => {
+    const sc = scripts[name] || (scripts[name] = { name, requests: 0, errors: 0, subrequests: 0, cpuP99: 0, pages: !!pages });
+    sc.requests += req; sc.errors += err; sc.subrequests += sub;
+    sc.cpuP99 = Math.max(sc.cpuP99, cpuP99 || 0);
+    requests += req; errors += err; subrequests += sub;
+    if (pages) pagesRequests += req;
+  };
+  for (const row of workerRows || []) {
+    const name = row.dimensions.scriptName || '(unknown)';
+    const isPages = name.startsWith('pages-worker--');
+    if (isPages && pagesRows) continue; // Pages 数据集已覆盖，防重复
+    add(name, row.sum.requests || 0, row.sum.errors || 0, row.sum.subrequests || 0,
+      (row.quantiles && row.quantiles.cpuTimeP99) || 0, isPages);
+  }
+  for (const row of pagesRows || []) {
+    const name = (row.dimensions && row.dimensions.scriptName) || '(unknown)';
+    const req = row.sum && typeof row.sum.requests === 'number' ? row.sum.requests : (row.count || 0);
+    add(name, req, (row.sum && row.sum.errors) || 0, (row.sum && row.sum.subrequests) || 0,
+      (row.quantiles && row.quantiles.cpuTimeP99) || 0, true);
+  }
+  return { requests, errors, subrequests, pagesRequests, scripts };
+}
+
 const Q_KV = `query($a: String!, $s: Date!, $e: Date!) { viewer { accounts(filter: {accountTag: $a}) {
   kvOperationsAdaptiveGroups(limit: 1000, filter: {date_geq: $s, date_leq: $e}) {
     sum { requests } dimensions { namespaceId actionType } }
@@ -238,33 +291,48 @@ export async function getUsage(account, range) {
 
   const [workers, kv, d1, r2, inv] = await Promise.all([
     section(async () => {
-      const d = await gql(account, Q_WORKERS, vars);
+      const [d, pagesRes] = await Promise.all([
+        gql(account, Q_WORKERS, vars),
+        (async () => { // Pages 数据集单独拉，失败不拖垮 Workers，但必须标注
+          try {
+            const pd = await gql(account, Q_PAGES, vars);
+            return { rows: (pd.viewer.accounts[0] || {}).pagesFunctionsInvocationsAdaptiveGroups || [] };
+          } catch (e1) {
+            try {
+              const pd = await gql(account, Q_PAGES_MIN, vars);
+              return { rows: (pd.viewer.accounts[0] || {}).pagesFunctionsInvocationsAdaptiveGroups || [] };
+            } catch (e2) { return { rows: null, error: String((e2 && e2.message) || e2 || e1) }; }
+          }
+        })(),
+      ]);
       const acc = d.viewer.accounts[0] || {};
-      const scripts = {};
-      let requests = 0, errors = 0, subrequests = 0, pagesRequests = 0;
-      for (const row of acc.byScript || []) {
-        const name = row.dimensions.scriptName || '(unknown)';
-        const s = scripts[name] || (scripts[name] = { name, requests: 0, errors: 0, subrequests: 0, cpuP99: 0, pages: name.startsWith('pages-worker--') });
-        s.requests += row.sum.requests; s.errors += row.sum.errors; s.subrequests += row.sum.subrequests;
-        s.cpuP99 = Math.max(s.cpuP99, (row.quantiles && row.quantiles.cpuTimeP99) || 0);
-        requests += row.sum.requests; errors += row.sum.errors; subrequests += row.sum.subrequests;
-        if (s.pages) pagesRequests += row.sum.requests;
-      }
+      const merged = mergeWorkersPages(acc.byScript || [], pagesRes.rows);
       const trend = {};
-      try {
-        const td = await gql(account, range === 'today' ? Q_TREND_HOUR : Q_TREND_DAY, vars);
-        const rows = (td.viewer.accounts[0] || {}).workersInvocationsAdaptive || [];
-        for (const row of rows) {
+      const addTrend = (rows) => {
+        for (const row of rows || []) {
           const raw = row.dimensions.datetimeFiveMinutes || row.dimensions.date || '';
           const label = raw.length > 10 ? raw.slice(11, 16) : raw;
           const t = trend[label] || (trend[label] = { label, requests: 0, errors: 0 });
-          t.requests += row.sum.requests; t.errors += row.sum.errors;
+          t.requests += (row.sum && row.sum.requests) || row.count || 0;
+          t.errors += (row.sum && row.sum.errors) || 0;
         }
+      };
+      try {
+        const td = await gql(account, range === 'today' ? Q_TREND_HOUR : Q_TREND_DAY, vars);
+        addTrend((td.viewer.accounts[0] || {}).workersInvocationsAdaptive);
       } catch { /* trend is optional */ }
+      if (pagesRes.rows) {
+        try {
+          const td = await gql(account, range === 'today' ? Q_PAGES_TREND_HOUR : Q_PAGES_TREND_DAY, vars);
+          addTrend((td.viewer.accounts[0] || {}).pagesFunctionsInvocationsAdaptiveGroups);
+        } catch { /* Pages trend optional; totals above already include Pages */ }
+      }
       return {
-        requests, errors, subrequests, pagesRequests,
-        scripts: Object.values(scripts).sort((x, y) => y.requests - x.requests).slice(0, 20),
-        scriptsTotal: Object.keys(scripts).length, // distinct scripts before the Top-20 presentation slice (totals above already cover all)
+        requests: merged.requests, errors: merged.errors,
+        subrequests: merged.subrequests, pagesRequests: merged.pagesRequests,
+        pagesError: pagesRes.error || null, // 非空 = Pages 没拉到、总数可能少报，前端须明示
+        scripts: Object.values(merged.scripts).sort((x, y) => y.requests - x.requests).slice(0, 20),
+        scriptsTotal: Object.keys(merged.scripts).length, // distinct scripts before the Top-20 presentation slice (totals above already cover all)
         trend: Object.values(trend).sort((x, y) => (x.label < y.label ? -1 : 1)),
       };
     }),

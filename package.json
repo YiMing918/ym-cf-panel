@@ -1,11 +1,11 @@
 {
   "name": "ym-cf-panel",
-  "version": "4.0.20",
+  "version": "4.0.21",
   "private": true,
   "type": "module",
   "description": "多账号 Cloudflare 管理面板：Pages + Functions + KV，无构建步骤。本文件仅用于锁定 esbuild / wrangler 版本（流水线 npm ci 装本地版，不再现拉），站点本身零依赖。",
   "scripts": {
-    "test": "node tests/kvio-backup.mjs && node tests/login-ratelimit.mjs && node tests/secrets.mjs && node tests/store-concurrency.mjs && node tests/walk-fixes.mjs && node tests/version-sync.mjs"
+    "test": "node tests/kvio-backup.mjs && node tests/login-ratelimit.mjs && node tests/secrets.mjs && node tests/store-concurrency.mjs && node tests/walk-fixes.mjs && node tests/version-sync.mjs && node tests/pages-usage.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.25.0",

@@ -101,11 +101,11 @@
 
 | 桌面端 · 总览 | 账号详情 |
 | --- | --- |
-| ![桌面端总览](https://gcore.jsdelivr.net/gh/YiMing918/ym-cf-panel@main/docs/preview-desktop.png) | ![账号详情](https://gcore.jsdelivr.net/gh/YiMing918/ym-cf-panel@main/docs/preview-detail.png) |
+| ![桌面端总览](https://cdn.jsdelivr.net/gh/YiMing918/ym-cf-panel@main/docs/preview-desktop.png) | ![账号详情](https://cdn.jsdelivr.net/gh/YiMing918/ym-cf-panel@main/docs/preview-detail.png) |
 
 | 深色模式 | 移动端 |
 | --- | --- |
-| ![深色模式](https://gcore.jsdelivr.net/gh/YiMing918/ym-cf-panel@main/docs/preview-dark.png) | ![移动端](https://gcore.jsdelivr.net/gh/YiMing918/ym-cf-panel@main/docs/preview-mobile.png) |
+| ![深色模式](https://cdn.jsdelivr.net/gh/YiMing918/ym-cf-panel@main/docs/preview-dark.png) | ![移动端](https://cdn.jsdelivr.net/gh/YiMing918/ym-cf-panel@main/docs/preview-mobile.png) |
 
 ## 📦 先选下载文件
 
@@ -205,14 +205,14 @@
 1. **Fork 本仓库**：打开本仓库的 GitHub 页面 → 点右上角「Fork」按钮 → 仓库名不用改 → 点「Create fork」。做到这里你应该看到：页面跳到你自己账号下的同名仓库，标题下方有一行小字「forked from YiMing918/ym-cf-panel」。
 2. **创建 KV 命名空间**：打开 [Cloudflare 控制台](https://dash.cloudflare.com) → 左侧菜单「存储和数据库（Storage & Databases）」→「KV」→ 点「创建命名空间（Create namespace）」→ 名称框里填 `cf-panel-data`（叫别的名字也行，记住即可）→ 点「创建（Create）」；数据位置保持「标准」。做到这里你应该看到：KV 列表里多了一行你刚建的命名空间。
 
-![创建 KV 命名空间](https://gcore.jsdelivr.net/gh/YiMing918/ym-cf-panel@main/docs/cf-kv-create.png)
+![创建 KV 命名空间](https://cdn.jsdelivr.net/gh/YiMing918/ym-cf-panel@main/docs/cf-kv-create.png)
 *创建弹窗：① 名称框里填名字（如 cf-panel-data）② 点「创建」；数据位置保持「标准」。*
 
 3. **创建 Pages 项目并连接 Git**：控制台左侧「Workers 和 Pages（Workers & Pages）」→「创建（Create）」→ 选「Pages」→「连接到 Git（Connect to Git）」→ 选第 1 步你 Fork 的那个仓库 → 框架预设（Framework preset）选「无（None）」，构建命令（Build command）与输出目录（Build output directory）都**留空** → 点「保存并部署（Save and Deploy）」。做到这里你应该看到：部署进度跑完后显示成功，并给你一个 `项目名.pages.dev` 的网址。
 4. **（建议）先配上 SETUP_TOKEN**：趁还没人打开过这个新面板，先上防抢注的锁——进这个 Pages 项目 →「设置（Settings）」→「环境变量（Environment variables）」→「添加变量」：变量名填 `SETUP_TOKEN`，值填一串你自己编的、别人猜不到的长字符（[这是什么、丢了怎么办](#-新手先看这里准备清单)）→ 保存。做到这里你应该看到：变量列表里多了一行 `SETUP_TOKEN`，值只显示一部分是正常的。
 5. **绑定 KV（最关键的一步）**：还在这个 Pages 项目里 →「设置（Settings）」→「绑定（Bindings）」→「添加（Add）」→ 选「KV 命名空间（KV namespace）」：**变量名称（Variable name）必须填 `PANEL_KV`**（一字不差），命名空间选第 2 步建的那个 → 保存。做到这里你应该看到：绑定列表里有一行 KV 命名空间，变量名是 `PANEL_KV`。
 
-![PANEL_KV 绑定](https://gcore.jsdelivr.net/gh/YiMing918/ym-cf-panel@main/docs/cf-panel-bind.png)
+![PANEL_KV 绑定](https://cdn.jsdelivr.net/gh/YiMing918/ym-cf-panel@main/docs/cf-panel-bind.png)
 *绑好的样子（真实截图）：绑定表里一行 KV 命名空间，变量名 PANEL_KV（图中 ①）。*
 
 6. **重新部署一次**：光保存绑定还不生效，必须让项目重新部署——进项目的「部署（Deployments）」页 → 最新一条部署右侧的「…」→「重试部署（Retry deployment）」；或者随便等下一次代码推送也会带上。做到这里你应该看到：一条新的部署记录跑完并显示成功。
@@ -221,12 +221,12 @@
 <details>
 <summary>📸 部署图片教程（点开看图，6 步）</summary>
 
-![第1步](https://gcore.jsdelivr.net/gh/YiMing918/ym-cf-panel@main/docs/tut-deploy-1.png)
-![第2步](https://gcore.jsdelivr.net/gh/YiMing918/ym-cf-panel@main/docs/tut-deploy-2.png)
-![第3步](https://gcore.jsdelivr.net/gh/YiMing918/ym-cf-panel@main/docs/tut-deploy-3.png)
-![第4步](https://gcore.jsdelivr.net/gh/YiMing918/ym-cf-panel@main/docs/tut-deploy-4.png)
-![第5步](https://gcore.jsdelivr.net/gh/YiMing918/ym-cf-panel@main/docs/tut-deploy-5.png)
-![第6步](https://gcore.jsdelivr.net/gh/YiMing918/ym-cf-panel@main/docs/tut-deploy-6.png)
+![第1步](https://cdn.jsdelivr.net/gh/YiMing918/ym-cf-panel@main/docs/tut-deploy-1.png)
+![第2步](https://cdn.jsdelivr.net/gh/YiMing918/ym-cf-panel@main/docs/tut-deploy-2.png)
+![第3步](https://cdn.jsdelivr.net/gh/YiMing918/ym-cf-panel@main/docs/tut-deploy-3.png)
+![第4步](https://cdn.jsdelivr.net/gh/YiMing918/ym-cf-panel@main/docs/tut-deploy-4.png)
+![第5步](https://cdn.jsdelivr.net/gh/YiMing918/ym-cf-panel@main/docs/tut-deploy-5.png)
+![第6步](https://cdn.jsdelivr.net/gh/YiMing918/ym-cf-panel@main/docs/tut-deploy-6.png)
 
 </details>
 
@@ -368,7 +368,7 @@ npx wrangler pages deploy . --project-name ym-cf-panel
 
 给面板用的令牌在 [API 令牌页](https://dash.cloudflare.com/profile/api-tokens) 创建 →「创建令牌」→「自定义令牌」（建令牌的完整点位步骤见上一步第 2 步）。**原则：只勾你要用的功能对应的权限**，勾得越少越安全；缺权限时面板对应区块会报错并说明原因，补上即可，不影响别的功能。
 
-![创建自定义令牌](https://gcore.jsdelivr.net/gh/YiMing918/ym-cf-panel@main/docs/cf-token-form.png)
+![创建自定义令牌](https://cdn.jsdelivr.net/gh/YiMing918/ym-cf-panel@main/docs/cf-token-form.png)
 *创建令牌页：① 先给令牌起名 ② Policies 里选「从头开始 / Custom」，按下面清单一条条加权限。*
 
 **只看用量（最小权限，必需 + 可选）**
@@ -440,15 +440,15 @@ npx wrangler pages deploy . --project-name ym-cf-panel
 <details>
 <summary>📸 令牌与使用图片教程（点开看图，9 步）</summary>
 
-![第1步](https://gcore.jsdelivr.net/gh/YiMing918/ym-cf-panel@main/docs/tut-use-1.png)
-![第2步](https://gcore.jsdelivr.net/gh/YiMing918/ym-cf-panel@main/docs/tut-use-2.png)
-![第3步](https://gcore.jsdelivr.net/gh/YiMing918/ym-cf-panel@main/docs/tut-use-3.png)
-![第4步](https://gcore.jsdelivr.net/gh/YiMing918/ym-cf-panel@main/docs/tut-use-4.png)
-![第5步](https://gcore.jsdelivr.net/gh/YiMing918/ym-cf-panel@main/docs/tut-use-5.png)
-![第6步](https://gcore.jsdelivr.net/gh/YiMing918/ym-cf-panel@main/docs/tut-use-6.png)
-![第7步](https://gcore.jsdelivr.net/gh/YiMing918/ym-cf-panel@main/docs/tut-use-7.png)
-![第8步](https://gcore.jsdelivr.net/gh/YiMing918/ym-cf-panel@main/docs/tut-use-8.png)
-![第9步](https://gcore.jsdelivr.net/gh/YiMing918/ym-cf-panel@main/docs/tut-use-9.png)
+![第1步](https://cdn.jsdelivr.net/gh/YiMing918/ym-cf-panel@main/docs/tut-use-1.png)
+![第2步](https://cdn.jsdelivr.net/gh/YiMing918/ym-cf-panel@main/docs/tut-use-2.png)
+![第3步](https://cdn.jsdelivr.net/gh/YiMing918/ym-cf-panel@main/docs/tut-use-3.png)
+![第4步](https://cdn.jsdelivr.net/gh/YiMing918/ym-cf-panel@main/docs/tut-use-4.png)
+![第5步](https://cdn.jsdelivr.net/gh/YiMing918/ym-cf-panel@main/docs/tut-use-5.png)
+![第6步](https://cdn.jsdelivr.net/gh/YiMing918/ym-cf-panel@main/docs/tut-use-6.png)
+![第7步](https://cdn.jsdelivr.net/gh/YiMing918/ym-cf-panel@main/docs/tut-use-7.png)
+![第8步](https://cdn.jsdelivr.net/gh/YiMing918/ym-cf-panel@main/docs/tut-use-8.png)
+![第9步](https://cdn.jsdelivr.net/gh/YiMing918/ym-cf-panel@main/docs/tut-use-9.png)
 
 </details>
 
@@ -612,10 +612,10 @@ npx wrangler pages deploy . --project-name ym-cf-panel
 <details>
 <summary>📸 升级图片教程（点开看图，4 步）</summary>
 
-![第1步](https://gcore.jsdelivr.net/gh/YiMing918/ym-cf-panel@main/docs/tut-upgrade-1.png)
-![第2步](https://gcore.jsdelivr.net/gh/YiMing918/ym-cf-panel@main/docs/tut-upgrade-2.png)
-![第3步](https://gcore.jsdelivr.net/gh/YiMing918/ym-cf-panel@main/docs/tut-upgrade-3.png)
-![第4步](https://gcore.jsdelivr.net/gh/YiMing918/ym-cf-panel@main/docs/tut-upgrade-4.png)
+![第1步](https://cdn.jsdelivr.net/gh/YiMing918/ym-cf-panel@main/docs/tut-upgrade-1.png)
+![第2步](https://cdn.jsdelivr.net/gh/YiMing918/ym-cf-panel@main/docs/tut-upgrade-2.png)
+![第3步](https://cdn.jsdelivr.net/gh/YiMing918/ym-cf-panel@main/docs/tut-upgrade-3.png)
+![第4步](https://cdn.jsdelivr.net/gh/YiMing918/ym-cf-panel@main/docs/tut-upgrade-4.png)
 
 </details>
 

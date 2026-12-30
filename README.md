@@ -564,7 +564,7 @@ npx wrangler pages deploy . --project-name ym-cf-panel
 | 事 | 怎么干 | 多久一次 | 在哪看记录 |
 |---|---|---|---|
 | 代码检查（CI） | 每次推代码或提 PR，自动跑两道检查：① 对全部 functions 脚本和 index.html 里的内联脚本做语法检查；② 跑 tests/ 里的全部测试（79 项）。红了会在 Actions 页亮红叉；它拦得住两件事：发版打包（见下一行）和生产上线（见「部署门控」一节） | 每次推送 | 仓库 Actions 页 → ci 工作流 |
-| 发版打包把关 | 打手机部署包之前，先跑一遍全部 79 项测试，不过就不打包；打包用的工具（esbuild）按锁文件用 `npm ci` 装，版本钉死在 esbuild 0.25.0 / wrangler 3.114.17，不再每次现从网上拉最新版 | 每次发版 | 仓库 Actions 页 → release-pack 工作流 |
+| 发版打包把关 | 打手机部署包之前，先跑一遍全部 79 项测试，不过就不打包；打包用的工具（esbuild）按锁文件用 `npm ci` 装，版本钉死在 esbuild 0.25.0 / wrangler 4.177.0，不再每次现从网上拉最新版 | 每次发版 | 仓库 Actions 页 → release-pack 工作流 |
 | 有新代码就自动上线（过门控） | 推到 main 分支后，先等 CI 全套检查；全绿，promote 工作流才把这次验过的提交推到 production 分支，Cloudflare Pages 只认 production 分支部署上线（细节见「部署门控」一节） | 每次推送 | 仓库 Actions 页 → promote 工作流；Cloudflare 控制台 → Pages 项目 ym-cf-panel → Deployments |
 | 每周自己试升级 | 每周一早上 08:20（北京时间）自己醒一次：把工具（esbuild / wrangler）在锁文件允许的范围内试升 → 按新锁文件装好 → 跑全部 79 项测试 → 再验一遍工具能不能正常运行。全过，才把升级提交保留；有一样不过，全部作废、什么都不提交，仓库和线上保持原样 | 每周一 08:20 | 仓库 Actions 页 → auto-upgrade 工作流 |
 | 保活（防定时任务被平台关停） | GitHub 会把 60 天没动静的仓库的定时任务自动停掉。试升级工作流哪怕本周没东西可升，也会留一个只写日期的心跳提交，所以仓库永远不会断档，定时任务不会被停 | 跟随每周试升级 | 仓库提交列表里的「每周试升级心跳」提交，或 `.github/auto-upgrade-heartbeat.txt` 文件 |

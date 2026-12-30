@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>YM CF 面板</title>
+<meta name="description" content="多账号 Cloudflare 管理面板：多个账号的用量、站点与域名一处看清，DNS、规则、KV/D1、部署在线管理，部署在 Cloudflare Pages 上全程免费。">
 <style>
   :root{
     --bg:#f4f5fb; --card:#ffffff; --text:#0f172a; --muted:#64748b; --line:#e6e8f2;
@@ -1136,7 +1137,7 @@ async function loadZoneset() {
     ${c.custom && c.custom.length ? `<div style="margin-top:8px"><b>自定义证书</b>${c.custom.map((x) => `<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)"><span style="flex:1">${x.hosts.map(esc).join('、')}<span class="hint"> · ${esc(x.issuer || '')}${x.expires ? ' · 到期 ' + esc(String(x.expires).slice(0, 10)) : ''}</span></span><button class="btn danger sm" data-cert-del="${x.id}">删除</button></div>`).join('')}</div>` : ''}
     <div style="margin-top:10px"><b>上传自定义证书</b>
     <label class="mlab">证书（PEM，需含完整链）</label><textarea class="minput" id="certPem" rows="3" placeholder="-----BEGIN CERTIFICATE-----"></textarea>
-    <label class="mlab">私钥（PEM；只转发给 Cloudflare，面板不保存）</label><textarea class="minput" id="certKey" rows="3" placeholder="-----BEGIN PRIVATE KEY-----"></textarea>
+    <label class="mlab">私钥（PEM；只转发给 Cloudflare，面板不保存）</label><textarea class="minput" id="certKey" rows="3" placeholder="粘贴 PEM 私钥全文"></textarea>
     <div class="btns" style="justify-content:flex-start"><button class="btn sm" id="certUpload">上传证书</button></div></div></div>`;
     const uni = $('#uniToggle');
     if (uni) uni.addEventListener('click', async () => {
